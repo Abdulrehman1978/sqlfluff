@@ -214,8 +214,13 @@ class Rule_ST02(BaseRule):
                 return None
 
             # Find condition and then expressions.
-            condition_expression = when_clauses.children(sp.is_type("expression"))[0]
-            then_expression = when_clauses.children(sp.is_type("expression"))[1]
+            when_expressions = when_clauses.children(sp.is_type("expression"))
+            # In procedural dialects, a THEN branch can contain a statement
+            # (e.g. RETURN) rather than an expression. ST02 only simplifies
+            # expression CASE statements, so leave any other shape alone.
+            if len(when_expressions) != 2:
+                return None
+            condition_expression, then_expression = when_expressions
 
             # Method 1: Check if THEN/ELSE expressions are both Boolean and can
             # therefore be reduced.
